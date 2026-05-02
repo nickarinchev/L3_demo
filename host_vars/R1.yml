@@ -1,0 +1,36 @@
+# Interfaces
+interfaces:
+  GigabitEthernet1:
+    ip: "10.0.0.101/24"
+  GigabitEthernet2:
+    ip: "10.0.1.1/30"
+  GigabitEthernet3:
+    ip: "10.0.1.9/30"
+  GigabitEthernet4:
+    ip: "10.1.1.1/30"
+  Loopback0:
+    ip: "172.16.1.1/32"
+
+# OSPF
+ospf_id : "1.1.1.1"
+
+#BGP
+bgp_neighbors:
+  - neighbor_address: 172.16.2.2
+    remote_as: "65000"
+    update_source: Loopback0
+  - neighbor_address: 172.16.3.3
+    remote_as: "65000"
+    update_source: Loopback0
+
+bgp_networks:
+  - address: 10.1.1.0
+    mask: 255.255.255.252
+
+# Tunnel Config
+vpn_role: "spoke"
+tunnel_ip: "192.168.1.2"
+tunnel_mask: "255.255.255.0"
+nbma_ip: "172.16.1.1"
+hub_nbma_ip: "172.16.3.3"
+hub_vpn_ip: "192.168.1.1"

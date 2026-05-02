@@ -1,0 +1,41 @@
+---
+- name: Tunnel config
+  hosts: R1, R3
+  gather_facts: false
+  vars_files:
+    - vars/vault.yml
+  tasks:
+    - name: Config Tunnel0 Interface
+      cisco.ios.ios_config:
+        parents: interface Tunnel0
+        lines:
+          - ip address {{ tunnel_ip }} {{ tunnel_mask }}
+          - ip mtu 1400
+          - ip nhrp authentication {{ nhrp_auth }}
+          - ip nhrp network-id 1
+          - ip tcp adjust-mss 1360
+          - tunnel source Loopback0
+          - tunnel mode gre multipoint
+          - tunnel key {{ tunnel_key }}
+          - "{{ 'ip nhrp map multicast dynamic' if vpn_role == 'hub' else '' }}"
+          - "{{ 'ip nhrp map ' + hub_vpn_ip + ' ' + hub_nbma_ip if vpn_role == 'spoke' else '' }}"
+          - "{{ 'ip nhrp map multicast ' + hub_nbma_ip if vpn_role == 'spoke' else '' }}"
+          - "{{ 'ip nhrp nhs ' + hub_vpn_ip if vpn_role == 'spoke' else '' }}"
+        save_when: changed
+
+    - name: Config Static Route
+      cisco.ios.ios_static_routes:
+        config:
+          - address_families:
+              - afi: ipv4
+                routes:
+                  - dest: "{{ item.dest }}"
+                    next_hops:
+                      - forward_router_address: "{{ item.next_hop }}"
+        state: merged
+      loop:
+        - { host: 'R1', dest: '10.2.2.0/30', next_hop: '192.168.1.1' }
+        - { host: 'R3', dest: '10.1.1.0/30', next_hop: '192.168.1.2' }
+      when: inventory_hostname == item.host
+
+
