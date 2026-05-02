@@ -5,7 +5,7 @@
   vars_files:
     - vars/vault.yml
   tasks:
-    - name: Config Tunnel0 Interface
+    - name: Config Tunnel0 Ifaces
       cisco.ios.ios_config:
         parents: interface Tunnel0
         lines:
@@ -23,7 +23,7 @@
           - "{{ 'ip nhrp nhs ' + hub_vpn_ip if vpn_role == 'spoke' else '' }}"
         save_when: changed
 
-    - name: Config Static Route
+    - name: Config Static Routes
       cisco.ios.ios_static_routes:
         config:
           - address_families:
