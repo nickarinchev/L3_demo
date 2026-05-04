@@ -24,16 +24,23 @@
       loop: "{{ interfaces | dict2items }}"
       when: ifaces | bool
 
+    - name: Configure Encapsulation on Subinterfaces
+      cisco.ios.ios_config:
+        lines:
+          - "encapsulation dot1Q {{ item.value.vlan }}"
+        parents: "interface {{ item.key }}"
+      loop: "{{ interfaces | dict2items }}"
+      when: ifaces | bool and item.value.vlan is defined
 
     - name: Configure IP
       cisco.ios.ios_l3_interfaces:
         config:
           - name: "{{ item.key }}"
             ipv4:
-              - address: "{{ item.value.ip }}"
+              - address: "{{ item.value.ip  }}"
         state: merged
       loop: "{{ interfaces | dict2items }}"
-      when: ifaces | bool
+      when: ifaces | bool and item.value.ip | length >0
 
     - name: Configure OSPF
       cisco.ios.ios_ospfv2:
