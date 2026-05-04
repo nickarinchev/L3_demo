@@ -1,6 +1,6 @@
 ---
 - name: Configure L3 Interfaces in a loop
-  hosts: all
+  hosts: all_routers
   vars:
     ifaces: true
     ospf: true

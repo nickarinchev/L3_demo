@@ -9,3 +9,8 @@ R3 ansible_host=10.0.0.103
 Route_reflector
 spokes
 
+[Switches]
+Branch-SW1 ansible_host=10.0.0.104
+
+[all_switches:children]
+Switches
